@@ -1,0 +1,12 @@
+services:
+  book-rating-api:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - db-data:/app/data
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:sqlite:/app/data/bookrating.db
+
+volumes:
+  db-data:
