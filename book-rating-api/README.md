@@ -26,9 +26,11 @@ docker compose up --build
 ### Search books
 ```
 GET /api/books/search?title=frankenstein
+GET /api/books/search?title=frankenstein&page=2
 ```
+Returns `count`, `page`, `hasNext`, `hasPrevious`, and a `books` array.
 
-### Get book details with reviews
+### Get book details with reviews and average rating
 ```
 GET /api/books/84
 ```
@@ -44,5 +46,17 @@ Content-Type: application/json
   "review": "Great book!"
 }
 ```
-
 Rating must be between 0 and 5.
+
+### Get top N books by average rating
+```
+GET /api/books/top
+GET /api/books/top?n=5
+```
+Returns the top N books that have received reviews, ordered by average rating. Default is 10.
+
+### Get average rating per month for a book
+```
+GET /api/books/84/ratings/monthly
+```
+Returns a list of  entries, sorted chronologically.
