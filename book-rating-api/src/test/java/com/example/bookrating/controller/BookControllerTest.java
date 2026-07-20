@@ -3,7 +3,7 @@ package com.example.bookrating.controller;
 import com.example.bookrating.dto.AuthorDto;
 import com.example.bookrating.dto.BookDetailResponse;
 import com.example.bookrating.dto.BookDto;
-import com.example.bookrating.dto.BookSearchResponse;
+import com.example.bookrating.dto.PagedBookSearchResponse;
 import com.example.bookrating.exception.BookNotFoundException;
 import com.example.bookrating.exception.GlobalExceptionHandler;
 import com.example.bookrating.service.BookService;
@@ -53,17 +53,21 @@ class BookControllerTest {
         book.setLanguages(List.of("en"));
         book.setDownload_count(94000);
 
-        when(bookService.searchBooks("frankenstein")).thenReturn(new BookSearchResponse(List.of(book)));
+        when(bookService.searchBooks("frankenstein", 1))
+                .thenReturn(new PagedBookSearchResponse(1, 1, false, false, List.of(book)));
 
         mockMvc.perform(get("/api/books/search").param("title", "frankenstein"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.books[0].id").value(84))
-                .andExpect(jsonPath("$.books[0].title").value("Frankenstein"));
+                .andExpect(jsonPath("$.books[0].title").value("Frankenstein"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.hasNext").value(false));
     }
 
     @Test
     void search_returns200_withEmptyList_whenNoBooksFound() throws Exception {
-        when(bookService.searchBooks("xyz123")).thenReturn(new BookSearchResponse(List.of()));
+        when(bookService.searchBooks("xyz123", 1))
+                .thenReturn(new PagedBookSearchResponse(0, 1, false, false, List.of()));
 
         mockMvc.perform(get("/api/books/search").param("title", "xyz123"))
                 .andExpect(status().isOk())

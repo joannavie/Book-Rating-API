@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import org.springframework.cache.annotation.Cacheable;
+
 import java.net.URI;
 
 @Component
@@ -24,11 +26,13 @@ public class GutendexClient {
         this.restTemplate = restTemplate;
     }
 
-    public GutendexResponse search(String title) {
+    @Cacheable(value = "book-search", key = "#title + ':' + #page")
+    public GutendexResponse search(String title, int page) {
         try {
             URI uri = UriComponentsBuilder.fromHttpUrl(BASE_URL)
                     .queryParam("search", "{title}")
-                    .buildAndExpand(title)
+                    .queryParam("page", "{page}")
+                    .buildAndExpand(title, page)
                     .toUri();
             GutendexResponse response = restTemplate.getForObject(uri, GutendexResponse.class);
             if (response == null) {
@@ -42,6 +46,7 @@ public class GutendexClient {
         }
     }
 
+    @Cacheable(value = "books", key = "#id")
     public GutendexBook getBookById(Integer id) {
         try {
             String url = BASE_URL + "/" + id;

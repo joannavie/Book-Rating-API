@@ -2,7 +2,6 @@ package com.example.bookrating.service;
 
 import com.example.bookrating.dto.AuthorDto;
 import com.example.bookrating.dto.BookDetailResponse;
-import com.example.bookrating.dto.BookSearchResponse;
 import com.example.bookrating.dto.GutendexBook;
 import com.example.bookrating.dto.GutendexResponse;
 import com.example.bookrating.dto.ReviewRequest;
@@ -57,26 +56,30 @@ class BookServiceTest {
     void searchBooks_returnsBooks_whenGutendexReturnsResults() {
         GutendexResponse response = new GutendexResponse();
         response.setResults(List.of(sampleBook));
+        response.setCount(1);
 
-        when(gutendexClient.search("frankenstein")).thenReturn(response);
+        when(gutendexClient.search("frankenstein", 1)).thenReturn(response);
 
-        BookSearchResponse result = bookService.searchBooks("frankenstein");
+        var result = bookService.searchBooks("frankenstein", 1);
 
-        assertThat(result.getBooks()).hasSize(1);
-        assertThat(result.getBooks().get(0).getId()).isEqualTo(84);
-        assertThat(result.getBooks().get(0).getTitle()).isEqualTo("Frankenstein");
+        assertThat(result.books()).hasSize(1);
+        assertThat(result.books().get(0).getId()).isEqualTo(84);
+        assertThat(result.books().get(0).getTitle()).isEqualTo("Frankenstein");
+        assertThat(result.page()).isEqualTo(1);
+        assertThat(result.hasNext()).isFalse();
     }
 
     @Test
     void searchBooks_returnsEmptyList_whenGutendexReturnsNoResults() {
         GutendexResponse response = new GutendexResponse();
         response.setResults(null);
+        response.setCount(0);
 
-        when(gutendexClient.search("xyz123")).thenReturn(response);
+        when(gutendexClient.search("xyz123", 1)).thenReturn(response);
 
-        BookSearchResponse result = bookService.searchBooks("xyz123");
+        var result = bookService.searchBooks("xyz123", 1);
 
-        assertThat(result.getBooks()).isEmpty();
+        assertThat(result.books()).isEmpty();
     }
 
     @Test
